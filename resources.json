@@ -29,5 +29,13 @@
     "url": "https://www.unomaha.edu/nebraska-medicine-uno-health-center/index.php",
     "access": "Visit the official page for more information on scheduling appointments, services, healthcare insurance, provider teams, etc.",
     "last_checked": "2026-11-15"
-  }
+  },
+  
+  {
+  "name": "UNO MavSYNC",
+  "description": "UNO's hub for finding registered student organizations and upcoming student organization events.",
+  "url": "https://mavsync.unomaha.edu/",
+  "access": "Open MavSYNC and search for a student organization or event. Check the listing for meeting details and a contact. If it is unclear whether newcomers can attend, ask the organization before going.",
+  "last_checked": "2026-11-29"
+}
 ]
