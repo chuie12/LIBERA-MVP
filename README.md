@@ -22,4 +22,4 @@ LIBERA uses a curated resource list. It does not browse MavSYNC live or verify e
 With the Python virtual environment active, the project dependencies installed, and the configured Ollama server running, start the backend from the project directory:
 
 ```bash
-python -m uvicorn main:app --host 0.0.0.0 --port 8000
+OLLAMA_MODEL="model_name" python -m uvicorn main:app --host 0.0.0.0 --port 8000
