@@ -1,3 +1,4 @@
+import os
 import json
 from pathlib import Path
 from typing import Literal
@@ -7,6 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, model_validator
 
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:14b")
 app = FastAPI()
 resources = json.loads(Path(__file__).with_name("resources.json").read_text(encoding="utf-8"))
 motivation = json.loads(Path(__file__).with_name("motivation.json").read_text(encoding="utf-8"))
@@ -117,7 +119,7 @@ def ask(body: AskRequest):
     try:
         response = requests.post(
             "http://192.168.135.1:11434/api/chat",
-            json={"model": "qwen2.5-coder:14b", "messages": messages, "stream": False},
+            json={"model": OLLAMA_MODEL, "messages": messages, "stream": False},
             timeout=180,
         )
         response.raise_for_status()
