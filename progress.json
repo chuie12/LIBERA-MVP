@@ -1,0 +1,22 @@
+{
+  "levels": [
+    {"title": "Newcomer", "at": 0},
+    {"title": "Explorer", "at": 50},
+    {"title": "Regular", "at": 120},
+    {"title": "Connected", "at": 220},
+    {"title": "Campus Pro", "at": 350}
+  ],
+  "quest_xp": 10,
+  "steps": [
+    {"id": "learn", "label": "Learned about it", "xp": 5, "complete": "open"},
+    {"id": "expect", "label": "Learned what to expect", "xp": 10, "complete": "chat", "quest": true,
+      "action": "Find out what to expect", "prompt": "What should I expect when I arrive?"},
+    {"id": "where", "label": "Know where to go", "xp": 10, "complete": "chat", "quest": true,
+      "action": "Find where to go", "prompt": "Where exactly should I go?"},
+    {"id": "intro", "label": "Prepared an intro", "xp": 15, "complete": "chat", "quest": true,
+      "action": "Prepare my intro", "prompt": "Help me prepare a short intro"},
+    {"id": "contact", "label": "Contacted organizers", "xp": 20, "complete": "confirm",
+      "action": "Draft a message", "prompt": "Draft a message to the organizers", "confirm": "I sent it"},
+    {"id": "attend", "label": "Attended", "xp": 30, "complete": "confirm", "confirm": "I went to this"}
+  ]
+}

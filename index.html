@@ -1,276 +1,425 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LIBERA</title>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    background: #101010;
-    color: white;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-}
-
-.phone {
-    width: 100%;
-    max-width: 390px;
-    height: 760px;
-    max-height: 90vh;
-    min-height: 550px;
-    border: 9px solid #80bddb;
-    border-radius: 45px;
-    padding: 9px;
-    background: #111;
-    box-shadow: 0 0 0 2px #d0eafa;
-}
-
-.phone-inner {
-    height: 100%;
-    background: #191919;
-    border-radius: 30px;
-    padding: 30px 20px;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-}
-
-.logo {
-    text-align: center;
-    font-size: 23px;
-    letter-spacing: 3px;
-    margin-bottom: 55px;
-}
-
-.screen {
-    display: none;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-}
-
-.screen.active {
-    display: flex;
-}
-
-button {
-    cursor: pointer;
-    font-family: Arial, sans-serif;
-}
-
-.category-btn {
-    background: #0083b5;
-    color: white;
-    border: 1px solid #9bd3e9;
-    border-radius: 5px;
-    padding: 12px;
-    width: 100%;
-    margin-bottom: auto;
-}
-
-.question-label {
-    text-align: center;
-    margin-bottom: 15px;
-    font-size: 15px;
-}
-
-textarea {
-    background: black;
-    border: 2px solid #9bd3e9;
-    border-radius: 6px;
-    padding: 12px;
-    color: white;
-    width: 100%;
-    height: 100px;
-    resize: none;
-    font-family: Arial;
-    font-size: 14px;
-}
-
-.ask-row {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 12px;
-}
-
-.ask-btn {
-    background: #005c19;
-    color: white;
-    border: 2px solid #a4e3b2;
-    border-radius: 6px;
-    padding: 9px 24px;
-}
-
-.section-title {
-    font-size: 17px;
-    margin-bottom: 25px;
-}
-
-.original-question {
-    color: #ccc;
-    font-size: 13px;
-    line-height: 1.5;
-    margin-bottom: 25px;
-}
-
-.results {
-    flex: 1;
-    overflow-y: auto;
-}
-
-.resource-card {
-    border-bottom: 1px solid #444;
-    padding-bottom: 18px;
-    margin-bottom: 20px;
-}
-
-.resource-name {
-    font-weight: bold;
-    font-size: 14px;
-    margin-bottom: 9px;
-}
-
-.resource-description {
-    font-size: 12px;
-    color: #ccc;
-    line-height: 1.5;
-    margin-bottom: 10px;
-}
-
-.view-link {
-    color: #8bc8e5;
-    text-decoration: underline;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.back-btn {
-    background: black;
-    color: white;
-    border: 2px solid #9bd3e9;
-    border-radius: 6px;
-    padding: 12px;
-    width: 100%;
-    margin-top: 20px;
-}
-
-.details {
-    font-size: 13px;
-    line-height: 1.8;
-}
-
-.details ul {
-    padding-left: 20px;
-    margin-top: 12px;
-}
-
-.official-link {
-    display: block;
-    width: fit-content;
-    margin: 20px auto 8px;
-    background: #0083b5;
-    color: white;
-    border: 1px solid #9bd3e9;
-    border-radius: 6px;
-    padding: 10px 22px;
-    text-decoration: none;
-    font-size: 12px;
-}
-
-.link-caption {
-    text-align: center;
-    color: #aaa;
-    font-size: 11px;
-}
-
-.category-menu {
-    display: none;
-    background: #252525;
-    border: 1px solid #80bddb;
-    border-radius: 6px;
-    margin-top: 10px;
-}
-
-.category-menu button {
-    width: 100%;
-    padding: 12px;
-    background: transparent;
-    color: white;
-    border: none;
-    text-align: left;
-}
-
-.category-menu button:hover {
-    background: #444;
-}
-
-.empty {
-    font-size: 13px;
-    color: #ccc;
-}
-
-@media(max-height: 650px) {
-    .phone {
-        height: 95vh;
-    }
-
-    .logo {
-        margin-bottom: 25px;
-    }
-}
-</style>
-
-<style>
-.logo { margin-bottom: 20px; }
-.chat { flex: 1; min-height: 160px; overflow-y: auto; margin: 16px 0; }
-.message { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; padding: 10px; margin-bottom: 12px; border-radius: 8px; background: #252525; }
-.message.user { background: #173445; }
-.message strong { display: block; margin-bottom: 5px; }
-.notice { color: #ccc; font-size: 12px; line-height: 1.5; }
-#status { min-height: 24px; font-size: 13px; color: #ccc; margin-top: 8px; }
+:root { color-scheme: dark; --bg: #090B10; --bar: #0E1219; --panel: #11151D; --line: #252C3B; --text: #E8ECF4; --muted: #98A2B6; --blue: #5AA9FF; --red: #D4202C; --hot: #FF4B5C; --xpbg: #12243D; --xpline: #2D5A94; }
+* { box-sizing: border-box; margin: 0; }
+body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; }
+button { font-family: inherit; color: inherit; cursor: pointer; transition: transform .15s, filter .15s; }
+button:hover { filter: brightness(1.2); }
+button:active { transform: scale(.95); }
 button:disabled { opacity: .6; cursor: wait; }
-textarea { flex-shrink: 0; height: 80px; }
-.ask-row { gap: 10px; }
-.back-btn { margin: 0; padding: 9px; width: auto; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.col { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+header { flex: none; background: var(--bar); border-bottom: 1px solid var(--line); }
+header .col { display: flex; align-items: center; justify-content: space-between; padding-block: 8px; }
+h1 { font: 700 18px 'Space Grotesk', Inter, sans-serif; letter-spacing: .02em; color: var(--hot); }
+.tools { display: flex; align-items: center; gap: 8px; }
+.level { display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 5px; border: 1px solid #20345A; border-radius: 14px; background: #0F1B30; }
+.lvbox { width: 34px; height: 34px; border-radius: 10px; background: var(--xpbg); border: 1px solid var(--xpline); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 15px/1 'Space Grotesk', Inter, sans-serif; }
+.lvbox small { font: 700 8px Inter, sans-serif; letter-spacing: .1em; color: var(--blue); }
+.lvinfo { display: flex; flex-direction: column; gap: 5px; width: 112px; font-size: 11px; }
+.lvinfo span:first-child { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
+.muted { color: var(--muted); }
+.bar { display: block; height: 5px; border-radius: 3px; background: #1E2A40; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--blue); transition: width .5s; }
+.bar.big { height: 8px; border-radius: 4px; }
+#reset { min-height: 44px; padding: 0 14px; border: 1px solid #20345A; border-radius: 14px; background: #0F1B30; font-size: 13px; font-weight: 600; }
+
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; scroll-behavior: smooth; }
+#scroll .col { padding-block: 16px; }
+#scroll .col, #conversation { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; gap: 8px; align-items: flex-start; animation: rise .3s ease; }
+.row.user { justify-content: flex-end; }
+.av { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--xpbg); border: 1px solid var(--xpline); display: flex; align-items: center; justify-content: center; font: 700 13px 'Space Grotesk', Inter, sans-serif; color: var(--blue); }
+.bub { min-width: 0; max-width: min(85%, 560px); padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; background: var(--panel); font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.user .bub { background: var(--xpbg); border-color: var(--xpline); border-radius: 16px 16px 4px 16px; }
+.bub a { color: var(--blue); }
+.stack { flex: 1; min-width: 0; max-width: 560px; display: flex; flex-direction: column; gap: 8px; }
+.sub { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
+.between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.small { font-size: 13px; line-height: 1.4; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill { background: #181E2A; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.start { align-self: flex-start; }
+.pill.g { background: #10281D; color: #6EE0A2; }
+.pill.r { background: #3A1219; color: #FF8A97; }
+.pill.b { background: var(--xpbg); color: var(--blue); }
+.pick { width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px 8px 8px; display: flex; align-items: center; gap: 12px; }
+.date { flex: none; width: 48px; height: 52px; border-radius: 12px; background: #181E2A; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 19px 'Space Grotesk', Inter, sans-serif; }
+.date span { font: 700 11px Inter, sans-serif; color: var(--hot); }
+.pick .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600; }
+.pick .text span { font-size: 12px; font-weight: 400; color: var(--muted); }
+.arrow { color: var(--muted); font-size: 20px; }
+.btn { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; border: 1.5px solid #3A4358; background: #181E2A; color: inherit; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.btn.p { background: var(--red); border-color: var(--red); color: #fff; }
+.step { display: flex; align-items: center; gap: 10px; min-height: 38px; border-top: 1px solid #1E2431; font-size: 14px; font-weight: 500; color: var(--muted); }
+.step .name { flex: 1; }
+.step.now { color: var(--text); font-weight: 600; }
+.dot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #3A4358; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--blue); }
+.done .dot { background: var(--xpbg); border-color: var(--blue); }
+.now .dot { border-color: var(--hot); }
+.draft { background: #0B1018; border: 1px dashed #3A4358; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: #D5DCEA; white-space: pre-wrap; overflow-wrap: anywhere; }
+.draft .sub { margin-bottom: 6px; }
+.xp { align-self: center; background: var(--xpbg); color: var(--blue); font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--xpline); animation: rise .35s ease; }
+.xp.up { background: #3A1219; color: #FF8A97; border-color: var(--red); }
+#chips { display: flex; gap: 8px; overflow-x: auto; padding-block: 8px; scrollbar-width: thin; }
+#chips:empty { display: none; }
+.chip { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #3A4358; background: #181E2A; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.chip.hot { border-color: var(--red); background: #3A1219; color: #FF8A97; }
+.link { padding: 8px 0; border: 0; background: none; color: var(--blue); font-size: 12px; text-decoration: underline; }
+@media (max-width: 480px) { .lvinfo { width: 92px; } #reset { padding: 0 10px; font-size: 12px; } }
+.dots span { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+
+#status:not(:empty, .sr) { width: fit-content; max-width: calc(100% - 32px); margin: 8px auto; padding: 5px 12px; border: 1px solid var(--xpline); border-radius: 16px; background: var(--xpbg); color: var(--blue); font-size: 12px; font-weight: 700; text-align: center; animation: rise .3s ease; }
+#status.error:not(:empty) { background: #3A1219; border-color: var(--red); color: #FF8A97; }
+.inp { display: flex; align-items: flex-end; gap: 8px; }
+textarea { flex: 1; min-width: 0; height: 46px; min-height: 46px; max-height: 140px; field-sizing: content; resize: none; padding: 12px 16px; border: 1px solid var(--line); border-radius: 23px; background: var(--panel); color: var(--text); font: 16px/20px Inter, system-ui, sans-serif; transition: border-color .2s, box-shadow .2s; }
+@supports (field-sizing: content) { textarea { height: auto; } }
+textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 14px rgba(90, 169, 255, .3); }
+textarea::placeholder { color: #8B95A8; }
+#send { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--red); display: flex; align-items: center; justify-content: center; }
+.notice { padding: 8px 0 12px; color: #8B95A8; font-size: 12px; line-height: 1.4; text-align: center; }
+.notice summary { cursor: pointer; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 
 <body>
-<div class="phone"><main class="phone-inner">
-<div class="logo">LIBERA</div>
-<p class="notice">Explore a campus resource or talk through a first step. What would you like help with?</p>
-<div id="conversation" class="chat" role="log" aria-label="Conversation" aria-live="polite"></div>
-<label for="question" class="question-label">Your message</label>
-<textarea id="question" maxlength="2000" placeholder="I want help finding a job, but I’m unsure where to start..."></textarea>
-<div class="ask-row">
-<button id="reset" class="back-btn" type="button">New conversation</button>
-<button id="send" class="ask-btn" type="button">Send</button>
+<header><div class="col">
+<h1>LIBERA</h1>
+<div class="tools">
+<div class="level" id="level" hidden>
+<span class="lvbox"><small>LV</small><span id="lvn"></span></span>
+<span class="lvinfo"><span><b id="lvt"></b><span class="muted" id="xpn"></span></span><span class="bar"><i id="xpbar"></i></span></span>
 </div>
+<button id="reset" type="button">New chat</button>
+</div>
+</div></header>
+<main>
+<div id="scroll"><div class="col">
+<div id="conversation" role="log" aria-label="Conversation" aria-live="polite"></div>
+</div></div>
 <p id="status" role="status"></p>
-<p class="notice">No name or student ID needed. This page keeps the latest 10 completed exchanges in memory and sends them to the server and model with your next message. Refreshing or starting a new conversation clears this page’s history. Avoid sharing sensitive details.</p>
-</main></div>
+<div class="col">
+<div id="chips" role="group" aria-label="Suggested messages"></div>
+<div class="inp">
+<textarea id="question" rows="1" maxlength="2000" aria-label="Your message" placeholder="Ask about events or campus resources"></textarea>
+<button id="send" type="button" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+</div>
+<details class="notice">
+<summary>No name or student ID needed. Avoid sharing sensitive details.</summary>
+This page keeps the latest 10 completed exchanges in memory and sends them to the server and model with your next message. Refreshing or starting a new chat clears this page’s history. Your XP and event steps are saved only in this browser.
+<button class="link" id="clear" type="button">Clear my progress</button>
+</details>
+</div>
+</main>
 <script>
-// Temporary memory only: no localStorage, cookies, or saved transcripts.
+// The conversation stays in memory only. XP and event steps are kept in localStorage on this device.
+const STORE = "libera-progress";
+const CAMPUS = {timeZone: "America/Chicago"};
 let history = [];
 let pending = false;
 let generation = 0;
 let controller = null;
+let config = null;      // levels, steps and XP values from the server
+let quest = null;
+let questCard = null;
+let today = "";
+let focus = null;       // the event being talked about
+let suggestions = [];
+let stepsShown = new Set();
+let saved = loadSaved();
 const questionInput = document.getElementById("question");
 const log = document.getElementById("conversation");
+const scroller = document.getElementById("scroll");
 const status = document.getElementById("status");
 const sendButton = document.getElementById("send");
+const chips = document.getElementById("chips");
+
+function loadSaved() {
+    const empty = {xp: 0, events: {}, questDate: ""};
+    try {
+        const data = JSON.parse(localStorage.getItem(STORE));
+        if (data && Number.isFinite(data.xp) && data.events && typeof data.events === "object") return {...empty, ...data};
+    } catch (error) { /* Unreadable or blocked storage: start fresh. */ }
+    return empty;
+}
+
+function save() {
+    try {
+        localStorage.setItem(STORE, JSON.stringify(saved));
+    } catch (error) { /* Storage blocked: progress lasts until the page closes. */ }
+}
+
+function el(tag, className = "", ...children) {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.append(...children);
+    return node;
+}
+
+function button(label, className, onClick) {
+    const node = el("button", className, label);
+    node.type = "button";
+    node.addEventListener("click", onClick);
+    return node;
+}
+
+function anchor(label, className, url) {
+    const node = el("a", className, label);
+    node.href = url;
+    node.target = "_blank";
+    node.rel = "noopener noreferrer";
+    return node;
+}
+
+function bar(className, share) {
+    const fill = el("i");
+    fill.style.width = Math.round(share * 100) + "%";
+    return el("span", className, fill);
+}
+
+function formatDate(event, options) {
+    return new Date(event.start).toLocaleString("en-US", {...CAMPUS, ...options});
+}
+
+function formatTime(event) {
+    return formatDate(event, {hour: "numeric", minute: "2-digit"});
+}
+
+/* ---------- progress ---------- */
+function doneSteps(event) {
+    return saved.events[event.id]?.done || [];
+}
+
+function available(step, event) {
+    return step.id !== "attend" || Date.now() >= new Date(event.start);
+}
+
+function nextStep(event) {
+    return config.steps.find(step => !doneSteps(event).includes(step.id));
+}
+
+function currentLevel() {
+    const index = config.levels.findLastIndex(level => saved.xp >= level.at);
+    return {number: index + 1, ...config.levels[index], next: config.levels[index + 1]};
+}
+
+function renderLevel() {
+    const level = currentLevel();
+    document.getElementById("level").hidden = false;
+    document.getElementById("lvn").textContent = level.number;
+    document.getElementById("lvt").textContent = level.title;
+    document.getElementById("xpn").textContent = saved.xp + " XP";
+    const share = level.next ? (saved.xp - level.at) / (level.next.at - level.at) : 1;
+    document.getElementById("xpbar").style.width = Math.round(share * 100) + "%";
+}
+
+function addXp(text, up = false) {
+    log.append(el("div", up ? "xp up" : "xp", text));
+    scroller.scrollTop = scroller.scrollHeight;
+}
+
+function award(event, stepId) {
+    const step = config.steps.find(item => item.id === stepId);
+    if (!step || doneSteps(event).includes(stepId)) return;
+    const before = currentLevel().number;
+    const entry = saved.events[event.id] ||= {done: []};
+    entry.event = event;  // Kept so steps still work after MavSYNC drops a past event.
+    entry.done.push(stepId);
+    saved.xp += step.xp;
+    addXp(`+${step.xp} XP · ${step.label}`);
+    if (quest && quest.step === stepId && saved.questDate !== today) {
+        saved.questDate = today;
+        saved.xp += quest.xp;
+        addXp(`Quest complete · +${quest.xp} XP`);
+        renderQuest();
+    }
+    const level = currentLevel();
+    if (level.number > before) addXp("Level up: " + level.title, true);
+    save();
+    renderLevel();
+    refreshSteps();
+}
+
+function renderQuest() {
+    const complete = saved.questDate === today;
+    questCard.replaceChildren(
+        el("div", "between",
+            el("span", "sub", "TODAY’S QUEST"),
+            el("span", "pill b", complete ? "Done" : `+${quest.xp} XP`)),
+        el("div", "title", quest.title),
+        el("div", "small muted", complete ? "Nice work. Come back tomorrow for a new one." : quest.detail)
+    );
+    questCard.querySelector(".sub").style.color = "var(--hot)";
+}
+
+/* ---------- cards ---------- */
+function addStack(...children) {
+    return addRow("assistant", el("div", "stack", ...children));
+}
+
+function pickRow(event) {
+    const count = doneSteps(event).length;
+    const row = button("", "pick", () => openEvent(event));
+    row.append(
+        el("span", "date", el("span", "", formatDate(event, {month: "short"}).toUpperCase()), formatDate(event, {day: "numeric"})),
+        el("span", "text", event.name,
+            el("span", "", `${formatDate(event, {weekday: "short"})} ${formatTime(event)} · ${event.host}`)),
+        ...(count ? [el("span", "pill r", `${count}/${config.steps.length}`)] : []),
+        el("span", "arrow", "›")
+    );
+    return row;
+}
+
+function addPicks(label, events) {
+    if (events.length) addStack(el("div", "sub", label), ...events.map(pickRow));
+}
+
+function calendarUrl(event) {
+    const stamp = iso => new Date(iso).toISOString().replace(/[-:]|\.\d+/g, "");
+    return "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+        action: "TEMPLATE", text: event.name, dates: stamp(event.start) + "/" + stamp(event.end),
+        details: event.url, location: event.location
+    });
+}
+
+function addEventCard(event) {
+    const pills = el("div", "wrap");
+    if (event.categories.length) pills.append(el("span", "pill", event.categories.at(-1).replace(/([a-z])([A-Z])/g, "$1 $2")));
+    if (event.newcomers) pills.append(el("span", "pill g", "Newcomers welcome"));
+    const total = config.steps.reduce((sum, step) => sum + step.xp, 0);
+    const date = formatDate(event, {weekday: "short", month: "short", day: "numeric"});
+    const actions = el("div", "wrap",
+        button("Take your first steps", "btn p", () => showSteps(event)),
+        anchor("Add to calendar", "btn", calendarUrl(event)),
+        anchor("View on MavSYNC", "btn", event.url));
+    addStack(
+        el("div", "card", pills, el("div", "title", event.name),
+            el("div", "small muted", "Hosted by " + event.host),
+            el("div", "small muted clamp", event.description || "The listing has no description."),
+            el("div", "small", `${date} · ${formatTime(event)}`),
+            el("div", "small", event.location || "Location not listed yet"),
+            el("b", "pill b start", `Up to +${total} XP`)),
+        actions
+    );
+}
+
+function fillSteps(card) {
+    const event = card.event;
+    const done = doneSteps(event);
+    const next = nextStep(event);
+    const body = [
+        el("div", "between", el("b", "", event.name), el("span", "small muted", `${done.length}/${config.steps.length}`)),
+        bar("bar big", done.length / config.steps.length),
+        el("div", "", ...config.steps.map(step => {
+            const complete = done.includes(step.id);
+            const state = complete ? "done" : step === next ? "now" : "todo";
+            const row = el("div", "step " + state,
+                el("span", "dot", complete ? "✓" : ""),
+                el("span", "name", step.label),
+                el("span", state === "now" ? "pill r" : "pill", `+${step.xp}`));
+            row.querySelector(".dot").setAttribute("role", "img");
+            row.querySelector(".dot").setAttribute("aria-label", complete ? "Done" : "Not done");
+            return row;
+        }))
+    ];
+    const actions = el("div", "wrap");
+    if (!next) body.push(el("div", "small", "All steps done."));
+    if (next?.prompt) actions.append(button("Next: " + next.action, "btn p", () => sendMessage(next.prompt, {event, step: next.id})));
+    // Every unfinished step the student reports themselves stays reachable, in any order.
+    for (const step of config.steps) {
+        if (!step.confirm || done.includes(step.id) || !available(step, event)) continue;
+        actions.append(button(step.confirm, step === next && !step.prompt ? "btn p" : "btn", () => award(event, step.id)));
+    }
+    if (next && !available(next, event)) {
+        body.push(el("div", "small muted", "You can mark this one once the event has started."));
+    }
+    if (actions.children.length) body.push(actions);
+    card.replaceChildren(...body);
+}
+
+function showSteps(event) {
+    focus = event;
+    stepsShown.add(event.id);
+    const card = el("div", "card steps");
+    card.event = event;
+    fillSteps(card);
+    addStack(card);
+    renderChips();
+}
+
+function refreshSteps() {
+    log.querySelectorAll(".steps").forEach(fillSteps);
+    renderChips();
+}
+
+function addDraft(event, stepId, text) {
+    const step = config.steps.find(item => item.id === stepId);
+    const copy = button("Copy", "btn", async () => {
+        try {
+            await navigator.clipboard.writeText(text);
+            copy.textContent = "Copied";
+        } catch (error) {
+            copy.textContent = "Select the text to copy";
+        }
+    });
+    const actions = el("div", "wrap", copy);
+    if (stepId === "contact") actions.append(anchor("Open on MavSYNC", "btn", event.url));
+    if (step.confirm) {
+        const confirm = button(step.confirm, "btn p", () => {
+            award(event, stepId);
+            confirm.remove();
+        });
+        actions.append(confirm);
+    }
+    addStack(el("div", "draft", el("div", "sub", stepId === "intro" ? "YOUR INTRO" : "MESSAGE TO THE ORGANIZERS"), text), actions);
+}
+
+function openEvent(event) {
+    if (pending) return;
+    if (Date.now() >= new Date(event.start)) {
+        // MavSYNC drops past events, so there is nothing new to ask; show the steps instead.
+        showSteps(event);
+        return;
+    }
+    sendMessage("Tell me about " + event.name, {event, step: "learn", open: true});
+}
+
+function renderChips() {
+    const list = [];
+    if (focus && config) {
+        const event = focus;
+        if (!stepsShown.has(event.id)) list.push(button("Take your first steps", "chip hot", () => showSteps(event)));
+        for (const step of config.steps) {
+            if (step.prompt && !doneSteps(event).includes(step.id)) {
+                list.push(button(step.prompt, "chip", () => sendMessage(step.prompt, {event, step: step.id})));
+            }
+        }
+    }
+    const replies = suggestions.map(text => button(text, "chip", () => sendMessage(text, {event: focus})));
+    // Replies to what was just said come right after the checklist.
+    const hot = list[0]?.classList.contains("hot") ? list.splice(0, 1) : [];
+    chips.replaceChildren(...hot, ...replies, ...list);
+    chips.querySelectorAll("button").forEach(node => { node.disabled = pending; });
+    chips.scrollLeft = 0;
+}
 
 function displayAnswer(element, answer) {
     const pattern = /https?:\/\/[^\s<>"\]]+/g;
@@ -283,43 +432,83 @@ function displayAnswer(element, answer) {
         link.textContent = url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.style.color = "#8bc8e5";
         element.appendChild(link);
         position = match.index + url.length;
     }
     element.appendChild(document.createTextNode(answer.slice(position)));
 }
 
-function addMessage(role, content) {
-    const message = document.createElement("div");
-    message.className = "message " + role;
-    const label = document.createElement("strong");
-    label.textContent = role === "user" ? "You" : "LIBERA";
-    const text = document.createElement("span");
-    displayAnswer(text, content);
-    message.append(label, text);
-    log.appendChild(message);
-    log.scrollTop = log.scrollHeight;
-    return message;
+function setStatus(text, className = "") {
+    status.className = className;
+    status.textContent = text;
 }
 
-async function sendMessage() {
-    const question = questionInput.value.trim();
-    if (pending || !question) return;
+function addRow(role, bubble) {
+    const row = document.createElement("div");
+    row.className = "row " + role;
+    if (role === "assistant") {
+        const avatar = document.createElement("span");
+        avatar.className = "av";
+        avatar.textContent = "L";
+        avatar.setAttribute("aria-hidden", "true");
+        row.append(avatar);
+    }
+    row.append(bubble);
+    log.appendChild(row);
+    scroller.scrollTop = scroller.scrollHeight;
+    return row;
+}
+
+function addMessage(role, content) {
+    const bubble = document.createElement("div");
+    bubble.className = "bub";
+    const label = document.createElement("span");
+    label.className = "sr";
+    label.textContent = role === "user" ? "You: " : "LIBERA: ";
+    bubble.append(label);
+    displayAnswer(bubble, content);
+    return addRow(role, bubble);
+}
+
+function addTyping() {
+    const bubble = document.createElement("div");
+    bubble.className = "bub dots";
+    bubble.append(...[1, 2, 3].map(() => document.createElement("span")));
+    const row = addRow("assistant", bubble);
+    row.setAttribute("aria-hidden", "true");
+    return row;
+}
+
+function setPending(value) {
+    pending = value;
+    sendButton.disabled = value;
+    questionInput.disabled = value;
+    document.querySelectorAll(".pick, .steps .btn, .chip").forEach(node => { node.disabled = value; });
+}
+
+async function sendMessage(text, {event = focus, step = null, open = false} = {}) {
+    const typed = text === undefined;
+    const question = (typed ? questionInput.value : text).trim();
+    if (pending || !question || !config) return;
     const requestGeneration = generation;
     const requestController = new AbortController();
     controller = requestController;
-    pending = true;
-    sendButton.disabled = true;
-    questionInput.disabled = true;
+    const previousFocus = focus;
+    focus = event;
     const userBubble = addMessage("user", question);
-    questionInput.value = "";
-    status.textContent = "LIBERA is thinking…";
+    if (typed) questionInput.value = "";
+    if (open) {
+        addEventCard(event);
+        award(event, "learn");
+    }
+    setPending(true);
+    const typing = addTyping();
+    setStatus("LIBERA is thinking…", "sr");
     try {
         const response = await fetch("/ask", {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({question, history}),
+            body: JSON.stringify({question, history, event_id: event?.id ?? null, step}),
             signal: requestController.signal
         });
         if (!response.ok) throw new Error("Request failed");
@@ -328,21 +517,74 @@ async function sendMessage() {
         if (requestGeneration !== generation) return;
         history.push({role: "user", content: question}, {role: "assistant", content: data.answer});
         history = history.slice(-20);
+        typing.remove();
         addMessage("assistant", data.answer);
-        status.textContent = "";
+        suggestions = data.suggestions;
+        if (data.draft) addDraft(event, data.step, data.draft);
+        if (data.completed) award(event, data.completed);
+        if (data.step === "attend" && !doneSteps(event).includes("attend")) showSteps(event);
+        setStatus("");
     } catch (error) {
         if (requestGeneration !== generation) return;
         // Failed turns do not enter history; restore the message for retry.
-        userBubble.remove();
+        typing.remove();
+        if (!open) {
+            userBubble.remove();
+            focus = previousFocus;
+        }
         questionInput.value = question;
-        status.textContent = "Could not get an answer. Your message is ready to retry.";
+        setStatus("Could not get an answer. Your message is ready to retry.", "error");
     } finally {
         if (requestGeneration === generation) {
-            pending = false;
             controller = null;
-            sendButton.disabled = false;
-            questionInput.disabled = false;
+            setPending(false);
+            renderChips();
             questionInput.focus();
+        }
+    }
+}
+
+async function startChat() {
+    const startGeneration = generation;
+    setPending(true);
+    const typing = addTyping();
+    try {
+        const response = await fetch("/start");
+        if (!response.ok) throw new Error("Request failed");
+        const data = await response.json();
+        if (startGeneration !== generation) return;
+        typing.remove();
+        config = data.progress;
+        quest = data.quest;
+        today = data.date;
+        suggestions = data.suggestions;
+        renderLevel();
+        if (data.greeting) addMessage("assistant", data.greeting);
+        if (quest) {
+            questCard = el("div", "card");
+            renderQuest();
+            addStack(questCard);
+        }
+        const unfinished = Object.values(saved.events)
+            .filter(entry => entry.event && nextStep(entry.event))
+            .sort((a, b) => a.event.start.localeCompare(b.event.start))
+            .slice(0, 3)
+            .map(entry => entry.event);
+        addPicks("PICK UP WHERE YOU LEFT OFF", unfinished);
+        const started = new Set(unfinished.map(event => event.id));
+        addPicks("PICKED FOR YOU", data.picks.filter(event => !started.has(event.id)));
+        addPicks("COMING UP SOON", data.soonest.filter(event => !started.has(event.id)));
+        scroller.scrollTop = 0;
+        setStatus(data.events_available ? "" : "MavSYNC events are not available right now.");
+    } catch (error) {
+        if (startGeneration !== generation) return;
+        typing.remove();
+        setStatus("Could not start the chat. ", "error");
+        status.append(button("Try again", "link", () => { setStatus(""); startChat(); }));
+    } finally {
+        if (startGeneration === generation) {
+            setPending(false);
+            renderChips();
         }
     }
 }
@@ -351,16 +593,25 @@ function resetConversation() {
     generation += 1;
     if (controller) controller.abort();
     controller = null;
-    pending = false;
     history = [];
+    focus = null;
+    quest = null;
+    suggestions = [];
+    stepsShown = new Set();
     log.replaceChildren();
+    chips.replaceChildren();
     questionInput.value = "";
-    questionInput.disabled = false;
-    sendButton.disabled = false;
-    status.textContent = "New conversation started.";
-    questionInput.focus();
+    setStatus("");
+    startChat();
 }
-sendButton.addEventListener("click", sendMessage);
+
+document.getElementById("clear").addEventListener("click", () => {
+    if (!confirm("Clear your XP and event steps from this browser?")) return;
+    saved = {xp: 0, events: {}, questDate: ""};
+    save();
+    resetConversation();
+});
+sendButton.addEventListener("click", () => sendMessage());
 document.getElementById("reset").addEventListener("click", resetConversation);
 questionInput.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -368,6 +619,7 @@ questionInput.addEventListener("keydown", event => {
         sendMessage();
     }
 });
+startChat();
 </script>
 </body>
 </html>
