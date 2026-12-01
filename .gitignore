@@ -8,3 +8,6 @@ venv/
 
 # Environment variables
 .env
+
+# DS store
+.DS_Store
