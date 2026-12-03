@@ -1,4 +1,5 @@
 import os
+import difflib
 import json
 import random
 import re
@@ -125,18 +126,26 @@ ASKS_FOR_EVENTS = re.compile(
 )
 
 
-def matching_events(question, events, limit=6):
-    """Events sharing words with the question. The full list is too slow to send with every message."""
+def matching_events(question, events, limit=6, named_only=False):
+    """Events sharing words with the question, allowing typos and partial words ("robot" finds "Robotics").
+    named_only: only events whose name or host is mentioned, for questions that don't ask for events."""
     asked = {word.rstrip("s") for word in re.findall(r"[a-z]{3,}", question.lower())}
-    asked -= {"any", "are", "club", "event", "for", "the", "there", "thi", "what", "week", "with", "and", "uno"}
+    asked -= {"any", "are", "club", "event", "for", "the", "there", "thi", "what", "week", "with", "and", "uno",
+              "how", "can", "you", "who", "when", "where", "want", "need", "know", "about", "doe", "have", "going"}
+
+    def hit(word, words):
+        return word in words or (len(word) >= 4 and any(other.startswith(word) for other in words)) \
+            or (len(word) >= 5 and difflib.get_close_matches(word, words, 1, 0.8))
 
     def score(event):
-        text = " ".join([event["name"], event["host"], event["description"], *event["categories"]]).lower()
-        return len(asked & {word.rstrip("s") for word in re.findall(r"[a-z]{3,}", text)})
+        fields = [event["name"], event["host"]] if named_only else [event["name"], event["host"], event["description"], *event["categories"]]
+        words = {word.rstrip("s") for word in re.findall(r"[a-z]{3,}", " ".join(fields).lower())}
+        return sum(1 for word in asked if hit(word, words))
 
     # Stable sort: ties, and questions that match nothing, stay soonest first.
     ranked = sorted(((score(event), event) for event in events), key=lambda item: item[0], reverse=True)
-    return [event for points, event in ranked[:limit] if points] or [event for _, event in ranked[:limit]]
+    matched = [event for points, event in ranked[:limit] if points]
+    return matched if matched or named_only else [event for _, event in ranked[:limit]]
 
 
 def clean(value, limit):
@@ -253,11 +262,20 @@ def ask(body: AskRequest):
     
     event = mavsync.find(body.event_id) if body.event_id else None
     event_context = ""
-    if not body.step and ASKS_FOR_EVENTS.search(question):
-        event_context = "\n\nMatching events from MavSYNC, campus time:\n" + ("\n".join(
-            f'{found["name"]} | host: {found["host"]} | {mavsync.when(found)} | {found["location"]} | {found["url"]}'
-            for found in matching_events(question, mavsync.upcoming() or [])
-        ) or "(not available right now)")
+    matched_events = []
+    asks = ASKS_FOR_EVENTS.search(question)
+    if not body.step:
+        # Without an events word, only events the student names, so ordinary chat shows no cards.
+        matched_events = [found for found in matching_events(question, mavsync.upcoming() or [], named_only=not asks)
+                          if found["id"] != body.event_id]
+    event_lines = "\n".join(
+        f'{found["name"]} | host: {found["host"]} | {mavsync.when(found)} | {found["location"]} | {found["url"]}'
+        for found in matched_events
+    )
+    if asks and not body.step:
+        event_context = "\n\nMatching events from MavSYNC, campus time:\n" + (event_lines or "(not available right now)")
+    elif matched_events:
+        event_context = "\n\nEvents from MavSYNC the student may mean, campus time:\n" + event_lines
     if event:
         event_context += (
             "\n\nThe student may be asking about this event. Say plainly when its listing does not "
@@ -368,6 +386,7 @@ def ask(body: AskRequest):
         "completed": completed,
         "draft": draft,
         "suggestions": clean_suggestions(result.get("suggestions")),
+        "matched_events": matched_events,
     }
 
 
