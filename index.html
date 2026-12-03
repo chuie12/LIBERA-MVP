@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LIBERA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
 <style>
 :root { color-scheme: dark; --bg: #090B10; --bar: #0E1219; --panel: #11151D; --line: #252C3B; --text: #E8ECF4; --muted: #98A2B6; --blue: #5AA9FF; --red: #D4202C; --hot: #FF4B5C; --xpbg: #12243D; --xpline: #2D5A94; }
@@ -422,20 +423,13 @@ function renderChips() {
 }
 
 function displayAnswer(element, answer) {
-    const pattern = /https?:\/\/[^\s<>"\]]+/g;
     let position = 0;
-    for (const match of answer.matchAll(pattern)) {
+    for (const match of answer.matchAll(/https?:\/\/[^\s<>"\]]+/g)) {
         const url = match[0].replace(/[.,;!?)]+$/, "");
-        element.appendChild(document.createTextNode(answer.slice(position, match.index)));
-        const link = document.createElement("a");
-        link.href = url;
-        link.textContent = url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        element.appendChild(link);
+        element.append(answer.slice(position, match.index), anchor(url, "", url));
         position = match.index + url.length;
     }
-    element.appendChild(document.createTextNode(answer.slice(position)));
+    element.append(answer.slice(position));
 }
 
 function setStatus(text, className = "") {
@@ -444,37 +438,25 @@ function setStatus(text, className = "") {
 }
 
 function addRow(role, bubble) {
-    const row = document.createElement("div");
-    row.className = "row " + role;
+    const row = el("div", "row " + role, bubble);
     if (role === "assistant") {
-        const avatar = document.createElement("span");
-        avatar.className = "av";
-        avatar.textContent = "L";
+        const avatar = el("span", "av", "L");
         avatar.setAttribute("aria-hidden", "true");
-        row.append(avatar);
+        row.prepend(avatar);
     }
-    row.append(bubble);
-    log.appendChild(row);
+    log.append(row);
     scroller.scrollTop = scroller.scrollHeight;
     return row;
 }
 
 function addMessage(role, content) {
-    const bubble = document.createElement("div");
-    bubble.className = "bub";
-    const label = document.createElement("span");
-    label.className = "sr";
-    label.textContent = role === "user" ? "You: " : "LIBERA: ";
-    bubble.append(label);
+    const bubble = el("div", "bub", el("span", "sr", role === "user" ? "You: " : "LIBERA: "));
     displayAnswer(bubble, content);
     return addRow(role, bubble);
 }
 
 function addTyping() {
-    const bubble = document.createElement("div");
-    bubble.className = "bub dots";
-    bubble.append(...[1, 2, 3].map(() => document.createElement("span")));
-    const row = addRow("assistant", bubble);
+    const row = addRow("assistant", el("div", "bub dots", el("span"), el("span"), el("span")));
     row.setAttribute("aria-hidden", "true");
     return row;
 }

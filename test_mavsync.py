@@ -68,6 +68,29 @@ class AskTest(unittest.TestCase):
         self.assertIsNone(self.ask({"step": "intro"}, event_id="5")["completed"])
         self.assertEqual(self.ask({"step": "none"}, event_id="5", step="expect")["completed"], "expect")
 
+    def test_open_event_keeps_the_matching_event_list(self):
+        event = feed()["5"]
+        reply = {"answer": "Hi", "step": "none", "draft": "", "suggestions": []}
+        with patch.object(mavsync, "upcoming", return_value=[event]), \
+                patch.object(mavsync, "find", return_value=event), \
+                patch.object(main, "chat", return_value=reply) as chat:
+            main.ask(main.AskRequest(question="What other events are on?", event_id="5"))
+        system = chat.call_args[0][0][0]["content"]
+        self.assertIn("Matching events from MavSYNC", system)
+        self.assertIn("may be asking about this event", system)
+
+    def test_start_falls_back_to_events_and_waits_before_retrying(self):
+        event = feed()["5"]
+        main.start_cache.clear()
+        with patch.object(mavsync, "upcoming", return_value=[event]), \
+                patch.object(main, "make_start", side_effect=main.HTTPException(502)) as make_start:
+            first, second = main.start(), main.start()
+        main.start_cache.clear()
+        self.assertIsNone(first["greeting"])
+        self.assertEqual(first["soonest"], [event])
+        self.assertEqual(second["soonest"], [event])
+        self.assertEqual(make_start.call_count, 1)
+
     def test_opening_an_event_never_completes_another_step(self):
         answer = self.ask({"step": "intro", "draft": "Hi"}, event_id="5", step="learn")
         self.assertIsNone(answer["completed"])
