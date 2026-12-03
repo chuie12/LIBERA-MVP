@@ -56,6 +56,14 @@ class AskTest(unittest.TestCase):
         self.assertEqual(main.matching_events("any art events?", [chess, art]), [art])
         self.assertEqual(main.matching_events("what events are there?", [chess, art]), [chess, art])
 
+    def test_matching_events_allows_typos_and_partial_names(self):
+        art = {"name": "Art Club", "host": "", "description": "", "categories": ["Arts"]}
+        robots = {**art, "name": "Robotics Society", "categories": []}
+        chess = {**art, "name": "Chess Night", "categories": []}
+        self.assertEqual(main.matching_events("is robot club meeting?", [art, robots], named_only=True), [robots])
+        self.assertEqual(main.matching_events("when is chesss night", [art, chess], named_only=True), [chess])
+        self.assertEqual(main.matching_events("how do I study better?", [art, robots, chess], named_only=True), [])
+
     def test_suggestions_are_in_the_students_voice(self):
         self.assertEqual(main.clean_suggestions(["Can I help you?", "Can I go alone?"]), ["Can I go alone?"])
 

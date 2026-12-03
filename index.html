@@ -501,6 +501,7 @@ async function sendMessage(text, {event = focus, step = null, open = false} = {}
         history = history.slice(-20);
         typing.remove();
         addMessage("assistant", data.answer);
+        addPicks("MATCHING EVENTS", data.matched_events ?? []);
         suggestions = data.suggestions;
         if (data.draft) addDraft(event, data.step, data.draft);
         if (data.completed) award(event, data.completed);
