@@ -24,6 +24,7 @@ WELCOME = re.compile(
 )
 
 _lock = threading.Lock()
+_fetch_lock = threading.Lock()
 _events = {}
 _next_fetch = 0.0
 _available = False
@@ -72,21 +73,31 @@ def parse_feed(xml):
 
 def _refresh():
     global _next_fetch, _available
-    with _lock:
+    if time.monotonic() < _next_fetch:
+        return
+    # One request downloads. Before the first load the others wait for it; after that they keep
+    # reading the old events instead of waiting on a slow feed.
+    if not _fetch_lock.acquire(blocking=not _available):
+        return
+    try:
         if time.monotonic() < _next_fetch:
             return
         try:
             response = requests.get(FEED_URL, timeout=15)
             response.raise_for_status()
             fetched = parse_feed(response.content)
+        except (requests.RequestException, ET.ParseError, ValueError, TypeError) as error:
+            print("MavSYNC feed failed:", error)
+            _next_fetch = time.monotonic() + RETRY_SECONDS
+            return
+        with _lock:
             # Replaced, not merged: an event dropped from the feed may be cancelled.
             _events.clear()
             _events.update(fetched)
             _available = True
-            _next_fetch = time.monotonic() + CACHE_SECONDS
-        except (requests.RequestException, ET.ParseError, ValueError, TypeError) as error:
-            print("MavSYNC feed failed:", error)
-            _next_fetch = time.monotonic() + RETRY_SECONDS
+        _next_fetch = time.monotonic() + CACHE_SECONDS
+    finally:
+        _fetch_lock.release()
 
 
 def starts(event):

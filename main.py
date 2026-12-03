@@ -3,6 +3,7 @@ import json
 import random
 import re
 import threading
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -21,10 +22,19 @@ OLLAMA_THINK = os.getenv("OLLAMA_THINK")
 OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "16384"))
 
 
+def keep_warm():
+    # Writes each day's opening and refreshes the feed in the background, so no student waits for them.
+    while True:
+        try:
+            start()
+        except Exception as error:
+            print("Warm-up failed:", error)
+        time.sleep(600)
+
+
 @asynccontextmanager
 async def lifespan(_):
-    # Loads the model and writes the day's opening before the first student arrives.
-    threading.Thread(target=start, daemon=True).start()
+    threading.Thread(target=keep_warm, daemon=True).start()
     yield
 
 
@@ -35,6 +45,7 @@ progress = json.loads(Path(__file__).with_name("progress.json").read_text(encodi
 steps = {step["id"]: step for step in progress["steps"]}
 start_lock = threading.Lock()
 start_cache = {}
+START_RETRY_SECONDS = 60
 
 
 class Message(BaseModel):
@@ -60,21 +71,9 @@ class AskRequest(BaseModel):
         
 def retrieve_motivation(question, limit=2):
     question = question.lower().replace("’", "'")
-    matches = []
-
-    for entry in motivation:
-        score = 0
-
-        for trigger in entry["triggers"]:
-            if trigger.lower().replace("’", "'") in question:
-                score += 1
-
-        if score > 0:
-            matches.append((score, entry))
-
-    matches.sort(key=lambda item: item[0], reverse=True)
-
-    return [entry for score, entry in matches[:limit]]
+    scored = [(sum(t.lower().replace("’", "'") in question for t in entry["triggers"]), entry) for entry in motivation]
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return [entry for score, entry in scored[:limit] if score]
 
 
 def chat(messages, schema):
@@ -136,8 +135,8 @@ def matching_events(question, events, limit=6):
         return len(asked & {word.rstrip("s") for word in re.findall(r"[a-z]{3,}", text)})
 
     # Stable sort: ties, and questions that match nothing, stay soonest first.
-    ranked = sorted(events, key=score, reverse=True)
-    return [event for event in ranked if score(event)][:limit] or ranked[:limit]
+    ranked = sorted(((score(event), event) for event in events), key=lambda item: item[0], reverse=True)
+    return [event for points, event in ranked[:limit] if points] or [event for _, event in ranked[:limit]]
 
 
 def clean(value, limit):
@@ -213,16 +212,19 @@ def start():
     today = datetime.now(mavsync.CAMPUS_TZ).date().isoformat()
     # One opening per day, so the quest stays the same when the page is reloaded.
     with start_lock:
-        if start_cache.get("date") != today:
+        if start_cache.get("date") == today:
+            opening = start_cache["opening"]
+        elif time.monotonic() < start_cache.get("retry_at", 0):
+            # The model just failed; don't make every page load wait on it again.
+            opening = None
+        else:
             try:
                 opening = make_start(events or [])
+                start_cache.update(date=today, opening=opening)
             except HTTPException:
                 # Real events still work as an opening when the model is down.
                 opening = None
-            if opening:
-                start_cache.update(date=today, opening=opening)
-        else:
-            opening = start_cache["opening"]
+                start_cache["retry_at"] = time.monotonic() + START_RETRY_SECONDS
     by_id = {event["id"]: event for event in events or []}
     picks = [by_id[i] for i in opening["pick_ids"] if i in by_id] if opening else []
     return {
@@ -257,13 +259,13 @@ def ask(body: AskRequest):
             for found in matching_events(question, mavsync.upcoming() or [])
         ) or "(not available right now)")
     if event:
-        event_context = (
+        event_context += (
             "\n\nThe student may be asking about this event. Say plainly when its listing does not "
             "cover something, and suggest asking the organizers:\n"
             + json.dumps({**event, "start": mavsync.when(event), "end": None}, ensure_ascii=False)
         )
     elif body.event_id:
-        event_context = "\n\nThe event the student asks about is no longer listed on MavSYNC. Tell them so."
+        event_context += "\n\nThe event the student asks about is no longer listed on MavSYNC. Tell them so."
 
     motivational_matches = retrieve_motivation(question)
 
