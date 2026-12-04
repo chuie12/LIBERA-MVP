@@ -64,6 +64,21 @@ class AskTest(unittest.TestCase):
         self.assertEqual(main.matching_events("when is chesss night", [art, chess], named_only=True), [chess])
         self.assertEqual(main.matching_events("how do I study better?", [art, robots, chess], named_only=True), [])
 
+    def test_topic_search_does_not_fall_back_to_unrelated_events(self):
+        baseball = {"name": "Baseball", "host": "", "description": "Find related content here", "categories": []}
+        basketball = {**baseball, "name": "Open Gym", "description": "Play pickup basketball"}
+        question = "Can you find basketball related content?"
+        self.assertEqual(main.matching_events(question, [baseball, basketball]), [basketball])
+        self.assertEqual(main.matching_events(question, [baseball]), [])
+
+    def test_topic_search_reports_no_matches_to_the_model(self):
+        event = feed()["5"]
+        with patch.object(mavsync, "upcoming", return_value=[event]), \
+                patch.object(main, "chat", return_value={"answer": "No matches."}) as chat:
+            response = main.ask(main.AskRequest(question="Can you find basketball related content?"))
+        self.assertEqual(response["matched_events"], [])
+        self.assertIn("No upcoming listings matched this request", chat.call_args.args[0][0]["content"])
+
     def test_suggestions_are_in_the_students_voice(self):
         self.assertEqual(main.clean_suggestions(["Can I help you?", "Can I go alone?"]), ["Can I go alone?"])
 

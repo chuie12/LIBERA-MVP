@@ -120,8 +120,15 @@ def pick(numbers, events, limit=4):
     return chosen[:limit]
 
 
+ORGANIZATION_TERMS = r"clubs?|organi[sz]ations?"
+ASKS_FOR_ORGANIZATIONS = re.compile(rf"\b(?:{ORGANIZATION_TERMS})\b", re.IGNORECASE)
 ASKS_FOR_EVENTS = re.compile(
-    r"\b(?:events?|clubs?|activit(?:y|ies)|happening|going on|coming up|things to do|to join|this week|tonight)\b",
+    rf"\b(?:events?|{ORGANIZATION_TERMS}|activit(?:y|ies)|happening|going on|coming up|things to do|to join|this week|tonight|related content)\b",
+    re.IGNORECASE,
+)
+GAMING_TERMS = re.compile(
+    r"\b(?:gaming|e[- ]?sports|(?:video|board|tabletop)[ -]games?|"
+    r"game[ -](?:studio|development|design|jam|club))\b",
     re.IGNORECASE,
 )
 
@@ -131,21 +138,40 @@ def matching_events(question, events, limit=6, named_only=False):
     named_only: only events whose name or host is mentioned, for questions that don't ask for events."""
     asked = {word.rstrip("s") for word in re.findall(r"[a-z]{3,}", question.lower())}
     asked -= {"any", "are", "club", "event", "for", "the", "there", "thi", "what", "week", "with", "and", "uno",
-              "how", "can", "you", "who", "when", "where", "want", "need", "know", "about", "doe", "have", "going"}
+              "how", "can", "you", "who", "when", "where", "want", "need", "know", "about", "doe", "have", "going",
+              "activity", "activitie", "anything", "campu", "coming", "content", "could", "find", "happening",
+              "join", "list", "look", "looking", "mavsync", "other", "please", "related", "show", "some",
+              "something", "tell", "thing", "today", "tomorrow", "tonight", "upcoming", "org",
+              "organization", "organisation", "student", "interested", "attend", "like",
+              "opportunity", "opportunitie"}
+
+    # Match the specific topic when the request also mentions volunteering.
+    if asked - {"volunteer", "volunteering"}:
+        asked -= {"volunteer", "volunteering"}
+
+    if not asked:
+        return [] if named_only else events[:limit]
+
+    # Organization searches need evidence from the event or host name.
+    search_names = named_only or ASKS_FOR_ORGANIZATIONS.search(question)
 
     def hit(word, words):
         return word in words or (len(word) >= 4 and any(other.startswith(word) for other in words)) \
-            or (len(word) >= 5 and difflib.get_close_matches(word, words, 1, 0.8))
+            or (len(word) >= 5 and difflib.get_close_matches(word, words, 1, 0.9))
 
     def score(event):
-        fields = [event["name"], event["host"]] if named_only else [event["name"], event["host"], event["description"], *event["categories"]]
+        fields = [event["name"], event["host"]]
+        if not search_names:
+            fields.extend([event["description"], *event["categories"]])
         words = {word.rstrip("s") for word in re.findall(r"[a-z]{3,}", " ".join(fields).lower())}
-        return sum(1 for word in asked if hit(word, words))
+        return sum(
+            any(GAMING_TERMS.search(field) for field in fields) if word == "gaming" else bool(hit(word, words))
+            for word in asked
+        )
 
-    # Stable sort: ties, and questions that match nothing, stay soonest first.
+    # Stable sort keeps ties in their original (soonest first) order.
     ranked = sorted(((score(event), event) for event in events), key=lambda item: item[0], reverse=True)
-    matched = [event for points, event in ranked[:limit] if points]
-    return matched if matched or named_only else [event for _, event in ranked[:limit]]
+    return [event for points, event in ranked[:limit] if points]
 
 
 def clean(value, limit):
@@ -266,14 +292,22 @@ def ask(body: AskRequest):
     asks = ASKS_FOR_EVENTS.search(question)
     if not body.step:
         # Without an events word, only events the student names, so ordinary chat shows no cards.
-        matched_events = [found for found in matching_events(question, mavsync.upcoming() or [], named_only=not asks)
+        upcoming_events = mavsync.upcoming()
+        matched_events = [found for found in matching_events(question, upcoming_events or [], named_only=not asks)
                           if found["id"] != body.event_id]
     event_lines = "\n".join(
-        f'{found["name"]} | host: {found["host"]} | {mavsync.when(found)} | {found["location"]} | {found["url"]}'
-        for found in matched_events
+    f'{number}. {found["name"]} | host: {found["host"]} | '
+    f'{mavsync.when(found)} | {found["location"]} | {found["url"]}'
+    for number, found in enumerate(matched_events, 1)
     )
     if asks and not body.step:
-        event_context = "\n\nMatching events from MavSYNC, campus time:\n" + (event_lines or "(not available right now)")
+        event_context = "\n\nMatching events from MavSYNC, campus time:\n"
+        if event_lines:
+            event_context += event_lines
+        elif upcoming_events is None:
+            event_context += "MavSYNC listings are unavailable right now. Tell the student."
+        else:
+            event_context += "No upcoming listings matched this request. Tell the student and do not suggest unrelated events."
     elif matched_events:
         event_context = "\n\nEvents from MavSYNC the student may mean, campus time:\n" + event_lines
     if event:
@@ -331,6 +365,8 @@ def ask(body: AskRequest):
         "Do not treat motivational guidance as university-specific factual information. "
         "Keep the answer under 120 words.\n\n"
         "Fill in these fields:\n"
+        "event_picks: Return the numbers of the matching events you recommend in your answer. "
+        "If you recommend listing 1, return [1]. If you recommend none, return [].\n"
         "answer: your reply to the student. Do not bring up or recommend events on your own. If the student "
         "asks what events there are, name only ones from the matching events, if any are given, with their URLs.\n"
         "step: what the student's latest message asks about the event being discussed: 'expect' (what will "
@@ -365,9 +401,16 @@ def ask(body: AskRequest):
             "step": {"type": "string", "enum": ["none", "expect", "where", "intro", "contact", "attend"]},
             "draft": {"type": "string"},
             "suggestions": {"type": "array", "items": {"type": "string"}, "maxItems": 4},
+            "event_picks": {
+            "type": "array",
+            "items": {"type": "integer"},
+            "maxItems": 4,
+},
         },
-        "required": ["answer", "step", "draft", "suggestions"],
+        "required": ["answer", "step", "draft", "suggestions", "event_picks"],
     })
+
+    answer = result.get("answer")
     answer = result.get("answer")
     if not isinstance(answer, str) or not answer.strip() or len(answer) > 4000:
         raise HTTPException(status_code=502, detail="Could not get an answer from Ollama.")
@@ -386,7 +429,7 @@ def ask(body: AskRequest):
         "completed": completed,
         "draft": draft,
         "suggestions": clean_suggestions(result.get("suggestions")),
-        "matched_events": matched_events,
+        "matched_events": pick(result.get("event_picks"), matched_events),
     }
 
 

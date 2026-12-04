@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+
 <style>
 :root { color-scheme: dark; --bg: #090B10; --bar: #0E1219; --panel: #11151D; --line: #252C3B; --text: #E8ECF4; --muted: #98A2B6; --blue: #5AA9FF; --red: #D4202C; --hot: #FF4B5C; --xpbg: #12243D; --xpline: #2D5A94; --xp: #4ADE80; --xpdark: #0F2A1B; --xpedge: #1F7A48; --when: #FFC46B; }
 * { box-sizing: border-box; margin: 0; }
@@ -116,6 +117,21 @@ textarea::placeholder { color: #8B95A8; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.step-actions {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.step-actions .btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+}
 </style>
 </head>
 
@@ -344,35 +360,32 @@ function addEventCard(event) {
 function fillSteps(card) {
     const event = card.event;
     const done = doneSteps(event);
-    const next = nextStep(event);
-    const body = [
-        el("div", "between", el("span", "sub", "YOUR STEPS"), el("span", "small muted", `${done.length}/${config.steps.length}`)),
-        bar("bar big", done.length / config.steps.length),
-        el("div", "", ...config.steps.map(step => {
-            const complete = done.includes(step.id);
-            const state = complete ? "done" : step === next ? "now" : "todo";
-            const row = el("div", "step " + state,
-                el("span", "dot", complete ? "✓" : ""),
-                el("span", "name", step.label),
-                el("span", state === "now" ? "pill r" : "pill", `+${step.xp}`));
-            row.querySelector(".dot").setAttribute("role", "img");
-            row.querySelector(".dot").setAttribute("aria-label", complete ? "Done" : "Not done");
-            return row;
-        }))
-    ];
-    const actions = el("div", "even");
-    if (!next) body.push(el("div", "small", "All steps done."));
-    if (next?.prompt) actions.append(button("Next: " + next.action, "btn p", () => sendMessage(next.prompt, {event, step: next.id})));
-    // Every unfinished step the student reports themselves stays reachable, in any order.
+    const actions = el("div", "step-actions");
+
     for (const step of config.steps) {
-        if (!step.confirm || done.includes(step.id) || !available(step, event)) continue;
-        actions.append(button(step.confirm, step === next && !step.prompt ? "btn p" : "btn", () => award(event, step.id)));
+        if (done.includes(step.id) || !available(step, event)) continue;
+
+        if (step.prompt) {
+            actions.append(button(step.action, "btn", () =>
+                sendMessage(step.prompt, {event, step: step.id})
+            ));
+        }
+
+        if (step.confirm) {
+            actions.append(button(step.confirm, "btn", () =>
+                award(event, step.id)
+            ));
+        }
     }
-    if (next && !available(next, event)) {
-        body.push(el("div", "small muted", "You can mark this one once the event has started."));
+
+    if (actions.children.length) {
+        card.replaceChildren(
+            el("div", "sub", "What would help you right now?"),
+            actions
+        );
+    } else {
+        card.replaceChildren();
     }
-    if (actions.children.length) body.push(actions);
-    card.replaceChildren(...body);
 }
 
 function showSteps(event) {
