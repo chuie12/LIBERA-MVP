@@ -154,6 +154,10 @@ textarea::placeholder { color: #8B95A8; }
 </div></div>
 <p id="status" role="status"></p>
 <div class="col">
+<details>
+    <summary>Saved steps</summary>
+    <ul id="saved-steps"></ul>
+</details>
 <div id="chips" role="group" aria-label="Suggested messages"></div>
 <div class="inp">
 <textarea id="question" rows="1" maxlength="2000" aria-label="Your message" placeholder="Ask about events or campus resources"></textarea>
@@ -356,7 +360,37 @@ function addEventCard(event) {
             el("b", "pill b start", `Up to +${total} XP`))
     );
 }
+function renderSavedSteps() {
+    const list = document.getElementById("saved-steps");
+    list.replaceChildren();
 
+    for (const entry of Object.values(saved.events)) {
+        if (!entry.event) continue;
+
+        for (const stepId of entry.savedSteps || []) {
+            const step = config?.steps.find(item => item.id === stepId);
+            if (!step) continue;
+
+            const open = button(
+                `${step.action} · ${entry.event.name}`,
+                "link",
+                () => openSide(entry.event)
+            );
+            const remove = button("Remove", "link", () => {
+                entry.savedSteps = entry.savedSteps.filter(id => id !== stepId);
+                save();
+                renderSavedSteps();
+                renderSide();
+            });
+            remove.setAttribute("aria-label", `Remove ${step.action} for ${entry.event.name}`);
+            list.append(el("li", "", open, " ", remove));
+        }
+    }
+
+    if (!list.children.length) {
+        list.append(el("li", "", "No saved steps yet."));
+    }
+}
 function fillSteps(card) {
     const event = card.event;
     const done = doneSteps(event);
@@ -369,6 +403,22 @@ function fillSteps(card) {
             actions.append(button(step.action, "btn", () =>
                 sendMessage(step.prompt, {event, step: step.id})
             ));
+
+            const isSaved = saved.events[event.id]?.savedSteps?.includes(step.id);
+            const saveButton = button(isSaved ? "Saved" : "Save · " + step.action, "btn", () => {
+                const entry = saved.events[event.id] ||= {done: []};
+                entry.event = event;
+                const savedSteps = entry.savedSteps ||= [];
+                savedSteps.push(step.id);
+                save();
+                saveButton.dataset.saved = "true";
+                saveButton.textContent = "Saved";
+                saveButton.disabled = true;
+                renderSavedSteps();
+            });
+            saveButton.dataset.saved = String(Boolean(isSaved));
+            saveButton.disabled = Boolean(isSaved);
+            actions.append(saveButton);
         }
 
         if (step.confirm) {
@@ -422,7 +472,9 @@ function renderSide() {
         card,
         el("div", "even", anchor("Add to calendar", "btn", calendarUrl(event)), anchor("View on MavSYNC", "btn", event.url)),
         ...(rest.length ? [el("div", "sub", "OTHER EVENTS"), ...rest.map(pickRow)] : []));
-    side.querySelectorAll(".pick, .steps .btn").forEach(node => { node.disabled = pending; });
+    side.querySelectorAll(".pick, .steps .btn").forEach(node => {
+    node.disabled = pending || node.dataset.saved === "true";
+});
 }
 
 function refreshSteps() {
@@ -616,6 +668,7 @@ async function startChat() {
         if (startGeneration !== generation) return;
         typing.remove();
         config = data.progress;
+        renderSavedSteps();
         quest = data.quest;
         today = data.date;
         suggestions = data.suggestions;
@@ -673,6 +726,7 @@ document.getElementById("clear").addEventListener("click", () => {
     if (!confirm("Clear your XP and event steps from this browser?")) return;
     saved = {xp: 0, events: {}, questDate: ""};
     save();
+    renderSavedSteps();
     resetConversation();
 });
 sendButton.addEventListener("click", () => sendMessage());
